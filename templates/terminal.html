@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Blockchain Node Terminal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ----------- Background & Global ----------- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(to bottom right, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .navbar {
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .btn-back {
+            color: #ccc;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn-back:hover {
+            color: white;
+        }
+
+        /* ----------- Main Container ----------- */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ----------- Control Panel ----------- */
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff4e4e;
+            /* Red by default */
+            box-shadow: 0 0 10px rgba(255, 78, 78, 0.6);
+            margin-right: 10px;
+            transition: 0.3s ease;
+        }
+
+        .status-indicator.active {
+            background-color: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+        }
+
+        .status-text {
+            font-weight: 600;
+            margin-right: auto;
+            color: #ddd;
+        }
+
+        button {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-start {
+            background: #00c853;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 200, 83, 0.3);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            background: #00e676;
+        }
+
+        .btn-start:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-stop {
+            background: #d50000;
+            color: white;
+            box-shadow: 0 4px 15px rgba(213, 0, 0, 0.3);
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            background: #ff1744;
+        }
+
+        .btn-stop:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ----------- Terminal Window ----------- */
+        .terminal-window {
+            background: #0d1117;
+            border-radius: 12px;
+            border: 1px solid #30363d;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .terminal-header {
+            background: #161b22;
+            padding: 10px 15px;
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .red {
+            background: #ff5f56;
+        }
+
+        .yellow {
+            background: #ffbd2e;
+        }
+
+        .green {
+            background: #27c93f;
+        }
+
+        .terminal-title {
+            margin-left: 10px;
+            font-size: 12px;
+            color: #8b949e;
+            font-family: sans-serif;
+            margin-top: 1px;
+        }
+
+        .terminal-body {
+            flex: 1;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            overflow-y: auto;
+            color: #c9d1d9;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        .terminal-body::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .terminal-body::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 5px;
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb:hover {
+            background: #58a6ff;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        .log-info {
+            color: #58a6ff;
+        }
+
+        .log-success {
+            color: #2ea043;
+        }
+
+        /* Green */
+        .log-warn {
+            color: #d29922;
+        }
+
+        .log-error {
+            color: #f85149;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #c9d1d9;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <h2>Vaccine Supply Chain // Node Terminal</h2>
+        <a href="/dashboard/admin" class="btn-back">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="control-panel">
+            <div id="statusDot" class="status-indicator"></div>
+            <span id="statusText" class="status-text">Node Offline</span>
+
+            <button id="btnStart" class="btn-start" onclick="startNode()">Start Ganache</button>
+            <button id="btnStop" class="btn-stop" onclick="stopNode()" disabled>Stop Node</button>
+            <button class="btn-start" style="background:#444;" onclick="clearLogs()">Clear</button>
+        </div>
+
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+                <span class="terminal-title">pid: <span id="pidVal">---</span> — bash — 80x24</span>
+            </div>
+            <div class="terminal-body" id="terminalOutput">
+                <div class="log-entry">Waiting for command...</div>
+                <span class="cursor"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const terminalOutput = document.getElementById('terminalOutput');
+        const btnStart = document.getElementById('btnStart');
+        const btnStop = document.getElementById('btnStop');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const pidVal = document.getElementById('pidVal');
+
+        let eventSource = null;
+
+        function appendLog(text) {
+            // Basic highlighting based on keywords
+            let className = 'log-entry';
+            if (text.toLowerCase().includes('error')) className += ' log-error';
+            if (text.toLowerCase().includes('success') || text.includes('Listening on')) className += ' log-success';
+
+            const div = document.createElement('div');
+            div.className = className;
+            div.textContent = text;
+
+            // Insert before cursor
+            const cursor = document.querySelector('.cursor');
+            terminalOutput.insertBefore(div, cursor);
+
+            // Auto scroll
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        function setRunning(running) {
+            if (running) {
+                statusDot.classList.add('active');
+                statusText.textContent = "Node Running (Ganache)";
+                statusText.style.color = "#00ff88";
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                pidVal.textContent = "active";
+            } else {
+                statusDot.classList.remove('active');
+                statusText.textContent = "Node Offline";
+                statusText.style.color = "#ddd";
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                pidVal.textContent = "---";
+            }
+        }
+
+        function connectStream() {
+            if (eventSource) eventSource.close();
+
+            eventSource = new EventSource('/admin/stream_ganache');
+
+            eventSource.onmessage = function (e) {
+                if (e.data === ': keepalive') return;
+                appendLog(e.data);
+
+                // If we receive data, it means it's running
+                setRunning(true);
+            };
+
+            eventSource.onerror = function (e) {
+                // Connection lost?
+                // Don't auto-close immediately, as it might be just a hiccup,
+                // but usually if server dies -> close.
+            };
+        }
+
+        async function startNode() {
+            appendLog("> Initializing Ganache...");
+            try {
+                const res = await fetch('/admin/start_ganache', { method: 'POST' });
+                const data = await res.json();
+
+                if (data.status === 'started' || data.status === 'already_running') {
+                    appendLog("> " + data.message);
+                    connectStream();
+                    setRunning(true);
+                } else {
+                    appendLog("> Error: " + data.message);
+                }
+            } catch (err) {
+                appendLog("> Request failed: " + err);
+            }
+        }
+
+        async function stopNode() {
+            appendLog("> Stopping node...");
+            try {
+                const res = await fetch('/admin/stop_ganache', { method: 'POST' });
+                const data = await res.json();
+                appendLog("> " + data.message);
+
+                if (eventSource) {
+                    eventSource.close();
+                    eventSource = null;
+                }
+                setRunning(false);
+            } catch (err) {
+                appendLog("> Stop failed: " + err);
+            }
+        }
+
+        async function clearLogs() {
+            try {
+                await fetch('/admin/clear_logs', { method: 'POST' });
+                const cursor = document.querySelector('.cursor');
+                terminalOutput.innerHTML = '';
+                terminalOutput.appendChild(cursor);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // On load, connect to see if it's already running
+        // Or just try current stream
+        connectStream();
+
+    </script>
+</body>
+
+</html>

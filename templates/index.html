@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaccine Supply Chain — Secure Blockchain Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* Root colors */
+    :root {
+      --primary: #4b7bec;
+      --secondary: #a29bfe;
+      --accent: #fd79a8;
+      --success: #00b894;
+      --dark: #2d3436;
+      --light: #f8f9fa;
+    }
+
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0a0e27;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    /* Animated Particle Background */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+      background-size: 400% 400%;
+      animation: gradientFlow 15s ease infinite;
+      opacity: 0.15;
+    }
+
+    @keyframes gradientFlow {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    /* Grid Overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(75, 123, 236, 0.03) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(75, 123, 236, 0.03) 2px, transparent 2px);
+      background-size: 50px 50px;
+      z-index: 0;
+    }
+
+    /* -------- NAVBAR -------- */
+    nav {
+      width: 100%;
+      padding: 20px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      animation: slideDown 0.8s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    nav .logo {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #4b7bec, #a29bfe, #fd79a8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    nav .logo::before {
+      content: '🧬';
+      font-size: 32px;
+      filter: drop-shadow(0 0 10px rgba(75, 123, 236, 0.5));
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    nav ul a {
+      text-decoration: none;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    nav ul a::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(75, 123, 236, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.4s, height 0.4s;
+    }
+
+    nav ul a:hover::before {
+      width: 200px;
+      height: 200px;
+    }
+
+    nav ul a:hover {
+      color: white;
+      background: rgba(75, 123, 236, 0.2);
+      border: 1px solid rgba(75, 123, 236, 0.5);
+      box-shadow: 0 4px 20px rgba(75, 123, 236, 0.3);
+    }
+
+    /* -------- HERO SECTION -------- */
+    .hero {
+      margin-top: 80px;
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-content {
+      max-width: 900px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero h1 {
+      font-size: 72px;
+      font-weight: 900;
+      margin-bottom: 25px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff, #4b7bec, #a29bfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: textShine 3s ease-in-out infinite;
+    }
+
+    @keyframes textShine {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    .hero p {
+      font-size: 22px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 40px;
+      animation: fadeInUp 1s ease-out 0.3s both;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 1s ease-out 0.6s both;
+    }
+
+    .btn-hero {
+      padding: 16px 40px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4b7bec, #a29bfe);
+      color: white;
+      box-shadow: 0 10px 30px rgba(75, 123, 236, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(75, 123, 236, 0.6);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-3px);
+    }
+
+    /* Features Section */
+    .features {
+      padding: 80px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: 48px;
+      font-weight: 800;
+      margin-bottom: 60px;
+      background: linear-gradient(135deg, #fff, #4b7bec);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      transition: all 0.4s ease;
+      animation: fadeInUp 1s ease-out both;
+    }
+
+    .feature-card:nth-child(1) {
+      animation-delay: 0.2s;
+    }
+
+    .feature-card:nth-child(2) {
+      animation-delay: 0.4s;
+    }
+
+    .feature-card:nth-child(3) {
+      animation-delay: 0.6s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(75, 123, 236, 0.5);
+      box-shadow: 0 15px 50px rgba(75, 123, 236, 0.3);
+    }
+
+    .feature-icon {
+      font-size: 50px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: white;
+    }
+
+    .feature-card p {
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav {
+        padding: 15px 20px;
+      }
+
+      nav ul {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 42px;
+      }
+
+      .hero p {
+        font-size: 18px;
+      }
+
+      .features h2 {
+        font-size: 36px;
+      }
+    }
+
+    /* Floating Elements Animation */
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="particles"></div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo">Vaccine Chain</div>
+    <ul>
+      <a href="{{ url_for('register_role', role='manufacturer') }}">Manufacturer</a>
+      <a href="{{ url_for('register_role', role='distributor') }}">Distributor</a>
+      <a href="{{ url_for('register_role', role='healthcare') }}">Healthcare</a>
+      <a href="{{ url_for('login_role', role='regulator') }}">Regulator</a>
+      <a href="{{ url_for('login_role', role='admin') }}">Admin</a>
+      <a href="{{ url_for('blockchain_test') }}"
+        style="background: rgba(75, 123, 236, 0.2); border: 1px solid rgba(75, 123, 236, 0.5);">🔗 Blockchain Test</a>
+    </ul>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <div class="hero">
+    <div class="hero-content floating">
+      <h1>Secure & Transparent<br>Vaccine Supply Chain</h1>
+      <p>Blockchain-powered tracking to ensure authenticity, safety, and timely delivery of vaccines from manufacturer
+        to patient. Built on Ethereum with complete traceability.</p>
+      <div class="hero-buttons">
+        <a href="{{ url_for('register_role', role='manufacturer') }}" class="btn-hero btn-primary">Get Started →</a>
+        <a href="{{ url_for('blockchain_test') }}" class="btn-hero btn-secondary">Test Blockchain</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES SECTION -->
+  <div class="features">
+    <h2>Why Blockchain for Vaccines?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">🔒</span>
+        <h3>Immutable Records</h3>
+        <p>Every transaction is permanently recorded on the blockchain, ensuring complete transparency and preventing
+          fraud or tampering.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔍</span>
+        <h3>Full Traceability</h3>
+        <p>Track vaccine batches from manufacturing to administration. View complete custody logs and verify
+          authenticity at any point.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <h3>Real-Time Updates</h3>
+        <p>Instant notifications and updates as vaccines move through the supply chain. Monitor temperature, location,
+          and custody changes.</p>
+      </div>
+    </div>
+  </div>
+
+
+
+</body>
+
+</html>

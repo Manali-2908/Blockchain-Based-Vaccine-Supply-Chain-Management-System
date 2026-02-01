@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Regulator Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Body & Background ---------- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.85)),
+                url('https://www.dailypioneer.com/uploads/2020/story/images/big/oxford-covid-19-vaccine-may-become-the-first-to-get-indian-regulator-s-nod-for-emergency-use-2020-12-26.jpg') center/cover no-repeat fixed;
+            min-height: 100vh;
+            padding-top: 90px;
+            backdrop-filter: blur(8px);
+        }
+
+        /* ---------- Navbar ---------- */
+        .navbar {
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 1000;
+        }
+
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: 600;
+            color: #00f5a0;
+            letter-spacing: 1px;
+            text-shadow: 0 0 12px rgba(0, 245, 160, 0.6);
+        }
+
+        .navbar ul {
+            list-style: none;
+            display: flex;
+            gap: 25px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar ul li a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 500;
+            font-size: 16px;
+            transition: 0.3s ease;
+            padding: 8px 14px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar ul li a:hover {
+            background: rgba(0, 245, 160, 0.25);
+            color: #00f5a0;
+            text-shadow: 0 0 8px rgba(0, 245, 160, 0.6);
+        }
+
+        /* ---------- Mobile Menu ---------- */
+        .menu-btn {
+            display: none;
+            font-size: 28px;
+            color: #00f5a0;
+            cursor: pointer;
+        }
+
+        @media(max-width: 768px) {
+            .navbar ul {
+                position: fixed;
+                top: 70px;
+                right: -100%;
+                background: rgba(0, 0, 0, 0.85);
+                backdrop-filter: blur(15px);
+                width: 70%;
+                height: 100vh;
+                flex-direction: column;
+                gap: 20px;
+                padding-top: 50px;
+                transition: 0.3s ease;
+            }
+
+            .navbar ul.show {
+                right: 0;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+        }
+
+        /* ---------- Main Container ---------- */
+        .container {
+            width: 95%;
+            max-width: 800px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 25px;
+            padding: 35px 30px;
+            color: #fff;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-out;
+            border: 1px solid rgba(0, 245, 160, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ---------- Heading ---------- */
+        h2 {
+            margin-top: 0;
+            font-size: 34px;
+            text-align: center;
+            font-weight: 600;
+            text-shadow: 0 0 12px rgba(0, 245, 160, 0.6);
+            color: #00f5a0;
+        }
+
+        /* ---------- Flash Messages ---------- */
+        .flash {
+            padding: 12px 15px;
+            background: rgba(255, 88, 88, 0.2);
+            border-left: 4px solid #ff4c4c;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffbfbf;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(255, 76, 76, 0.2);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn-glow {
+            background: rgba(0, 245, 160, 0.2);
+            border: 1px solid #00f5a0;
+            color: #00f5a0;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 10px;
+            transition: 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-glow:hover {
+            background: rgba(0, 245, 160, 0.4);
+            box-shadow: 0 0 15px rgba(0, 245, 160, 0.6);
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    <nav class="navbar">
+        <div class="logo">🛡 Regulator Panel</div>
+
+        <span class="menu-btn" onclick="toggleMenu()">☰</span>
+
+        <ul id="menu">
+            <li><a href="/dashboard/regulator">🏠 Home</a></li>
+
+            <li><a href="/trace_batch/1">🔍 Trace Batch</a></li>
+            <li><a href="/logout" class="btn-glow">🚪 Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div class="container">
+        <h2>Welcome, Regulator</h2>
+
+        {% if flash_message %}
+        <div class="flash">{{ flash_message }}</div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById("menu").classList.toggle("show");
+        }
+
+        console.log("Regulator Dashboard Loaded Successfully");
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Analytics Dashboard - Vaccine Supply Chain</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #4b7bec;
+            --success: #26de81;
+            --danger: #fc5c65;
+            --warning: #fed330;
+            --info: #45aaf2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f0f23;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            opacity: 0.1;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Grid Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(75, 123, 236, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(75, 123, 236, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+        }
+
+        .container-fluid {
+            max-width: 1600px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header with Live Indicator */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            color: white;
+            font-weight: 800;
+            font-size: 32px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: rgba(38, 222, 129, 0.2);
+            border: 2px solid var(--success);
+            border-radius: 50px;
+            color: var(--success);
+            font-weight: 600;
+            font-size: 14px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(38, 222, 129, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(38, 222, 129, 0);
+            }
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary);
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        /* Stats Cards with Glow */
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .stat-box:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 50px rgba(75, 123, 236, 0.3);
+            border-color: var(--primary);
+        }
+
+        .stat-number {
+            font-size: 56px;
+            font-weight: 900;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #fff, #4b7bec);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: countUp 1s ease-out;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* Chart Cards */
+        .chart-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(75, 123, 236, 0.2);
+        }
+
+        .chart-card h5 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+
+        /* Table Styling */
+        .table-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .table-card h2 {
+            color: white;
+            padding: 25px 30px 15px 30px;
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            color: white;
+        }
+
+        thead {
+            background: rgba(75, 123, 236, 0.2);
+        }
+
+        th {
+            padding: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: var(--primary);
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(75, 123, 236, 0.1);
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Section Headers */
+        .section-header {
+            color: white;
+            font-size: 28px;
+            font-weight: 800;
+            margin: 40px 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-header::before {
+            content: '';
+            width: 5px;
+            height: 40px;
+            background: linear-gradient(180deg, var(--primary), var(--info));
+            border-radius: 10px;
+        }
+
+        /* Auto-refresh Notice */
+        .refresh-notice {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(75, 123, 236, 0.9);
+            backdrop-filter: blur(20px);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(75, 123, 236, 0.4);
+            animation: slideInRight 0.5s ease-out;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Loading Animation */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(75, 123, 236, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 24px;
+            }
+
+            .stat-number {
+                font-size: 40px;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="dashboard-header">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <a href="{{ url_for('dashboard_role', role='admin') }}" class="back-btn">
+                    ← Dashboard
+                </a>
+                <h1>📊 Live Analytics Dashboard</h1>
+            </div>
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                <span>LIVE</span>
+            </div>
+        </div>
+
+        <!-- Statistics Cards Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-number" id="totalBatches">{{ stats.total_batches }}</div>
+                    <div class="stat-label">Total Batches</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-icon">🔄</div>
+                    <div class="stat-number" id="totalTransfers">{{ stats.total_transfers }}</div>
+                    <div class="stat-label">Total Transfers</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-number" id="totalRecalls">{{ stats.total_recalls }}</div>
+                    <div class="stat-label">Batches Recalled</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-number" id="totalUsers">{{ stats.total_users }}</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="section-header">📈 Visual Analytics</div>
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="chart-card">
+                    <h5>User Roles Distribution</h5>
+                    <div class="chart-container">
+                        <canvas id="rolesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-card">
+                    <h5>Batches by Current Holder Role</h5>
+                    <div class="chart-container">
+                        <canvas id="batchesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="chart-card">
+                    <h5>Transfer Activity Timeline (Last 10 Transfers)</h5>
+                    <div class="chart-container">
+                        <canvas id="transfersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transfers Table -->
+        <div class="section-header">📋 Recent Transfer Activity</div>
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Batch ID</th>
+                        <th>Batch No</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody id="transfersTableBody">
+                    {% for log in recent_transfers %}
+                    <tr>
+                        <td><strong>#{{ log.batch_id }}</strong></td>
+                        <td><code>{{ log.batch_no or 'N/A' }}</code></td>
+                        <td><span class="badge bg-primary">{{ log.from_holder_role }}</span></td>
+                        <td><span class="badge bg-success">{{ log.to_holder_role }}</span></td>
+                        <td><small>{{ log.updated_at }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No transfer data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recalled Batches Table -->
+        {% if recalled_batches %}
+        <div class="section-header">⚠️ Recalled Batches</div>
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Batch ID</th>
+                        <th>Batch No</th>
+                        <th>Reason</th>
+                        <th>Recalled At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for batch in recalled_batches %}
+                    <tr>
+                        <td><strong>#{{ batch.id }}</strong></td>
+                        <td><code>{{ batch.batch_no }}</code></td>
+                        <td>{{ batch.recall_reason or 'Not specified' }}</td>
+                        <td><small>{{ batch.created_at }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Auto-refresh Notice -->
+    <div class="refresh-notice" id="refreshNotice">
+        🔄 Auto-refreshing every 30 seconds
+    </div>
+
+    <script>
+        // @ts-nocheck
+        // eslint-disable
+        /* IDE Warning Suppression: This script contains Jinja2 templates that are rendered server-side */
+
+        // Chart.js Default Configuration
+        Chart.defaults.color = 'rgba(255, 255, 255, 0.8)';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+        // User Roles Pie Chart
+        const rolesCtx = document.getElementById('rolesChart').getContext('2d');
+        new Chart(rolesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ role_labels | safe }},
+            datasets: [{
+                data: {{ role_counts | safe }},
+            backgroundColor: [
+                '#4b7bec',
+                '#26de81',
+                '#fc5c65',
+                '#fed330',
+                '#45aaf2',
+                '#a29bfe'
+            ],
+            borderWidth: 3,
+            borderColor: '#0f0f23'
+                }]
+            },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        font: {
+                            family: 'Inter',
+                            size: 13,
+                            weight: '600'
+                        },
+                        color: 'rgba(255, 255, 255, 0.9)'
+                    }
+                }
+            }
+        }
+        });
+
+        // Batches by Role Bar Chart
+        const batchesCtx = document.getElementById('batchesChart').getContext('2d');
+        new Chart(batchesCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ batch_role_labels | safe }},
+            datasets: [{
+                label: 'Number of Batches',
+                data: {{ batch_role_counts | safe }},
+            backgroundColor: 'rgba(75, 123, 236, 0.8)',
+            borderColor: 'rgba(75, 123, 236, 1)',
+            borderWidth: 2,
+            borderRadius: 10
+                }]
+            },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        color: 'rgba(255, 255, 255, 0.7)'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: 'rgba(255, 255, 255, 0.7)'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                }
+            }
+        }
+        });
+
+        // Transfer Timeline Line Chart
+        const transfersCtx = document.getElementById('transfersChart').getContext('2d');
+        new Chart(transfersCtx, {
+            type: 'line',
+            data: {
+                labels: {{ transfer_dates | safe }},
+            datasets: [{
+                label: 'Transfers',
+                data: {{ transfer_counts | safe }},
+            borderColor: '#26de81',
+            backgroundColor: 'rgba(38, 222, 129, 0.1)',
+            fill: true,
+            tension: 0.4,
+            borderWidth: 3,
+            pointRadius: 6,
+            pointBackgroundColor: '#26de81',
+            pointBorderColor: '#0f0f23',
+            pointBorderWidth: 3,
+            pointHoverRadius: 8
+                }]
+            },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        color: 'rgba(255, 255, 255, 0.7)'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: 'rgba(255, 255, 255, 0.7)'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                }
+            }
+        }
+        });
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        }, 30000);
+    </script>
+</body>
+
+</html>

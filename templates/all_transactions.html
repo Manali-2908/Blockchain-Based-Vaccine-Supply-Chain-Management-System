@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>All Blockchain Transactions</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Background */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", Arial, sans-serif;
+            background: linear-gradient(135deg, #000428, #004e92);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 40px;
+        }
+
+        /* Floating grid circles for effect */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.35), transparent 70%);
+            filter: blur(40px);
+            z-index: 0;
+        }
+
+        body::before {
+            top: 5%;
+            left: 5%;
+        }
+
+        body::after {
+            bottom: 5%;
+            right: 5%;
+        }
+
+        /* Glass Container */
+        .container {
+            width: 92%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.10);
+            padding: 30px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(25px) saturate(150%);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            color: white;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Heading */
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 34px;
+            font-weight: 600;
+            background: linear-gradient(to right, #00eaff, #00ff87);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        h2 {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 15px;
+            border-left: 5px solid #00eaff;
+            border-radius: 12px;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(0, 255, 255, 0.2);
+        }
+
+        h2 span {
+            font-size: 14px;
+            opacity: 0.85;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* List */
+        ul {
+            padding-left: 0;
+            margin-top: 15px;
+        }
+
+        li {
+            list-style: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        li:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 255, 255, 0.35);
+        }
+
+        /* No transactions */
+        .no-tx {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 18px;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(0, 255, 255, 0.7), rgba(255, 255, 255, 0));
+            margin: 30px 0;
+        }
+
+        b {
+            color: #00eaff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <a href="{{ url_for('dashboard_role', role='admin') }}"
+            style="text-decoration:none; color: #00eaff; font-weight:600; font-size: 16px; margin-bottom: 20px; display: inline-block;">&larr;
+            Back to Dashboard</a>
+        <h1>All Blockchain Transactions</h1>
+
+        {% for block in blocks %}
+        <h2>
+            Block {{ block.number }}
+            <span>Hash: {{ block.hash.hex() }}</span>
+        </h2>
+
+        {% if block.transactions %}
+        <ul>
+            {% for tx in block.transactions %}
+            <li>
+                <b>Tx Hash:</b> {{ tx.hash.hex() }}<br>
+                <b>From:</b> {{ tx['from'] }}<br>
+                <b>To:</b> {{ tx['to'] }}<br>
+                <b>Value:</b> {{ tx['value'] }}<br>
+                <b>Gas:</b> {{ tx['gas'] }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="no-tx">No transactions in this block.</div>
+        {% endif %}
+
+        <hr>
+        {% endfor %}
+    </div>
+
+</body>
+
+</html>

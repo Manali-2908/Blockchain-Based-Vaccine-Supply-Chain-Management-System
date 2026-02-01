@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Blockchain Connectivity Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0e27;
+            color: white;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        @keyframes gradient {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+            color: white;
+        }
+
+        h2 {
+            font-size: 42px;
+            font-weight: 900;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff, #4b7bec);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .test-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-item {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border-left: 4px solid #4b7bec;
+            transition: all 0.3s ease;
+        }
+
+        .status-item:hover {
+            background: rgba(75, 123, 236, 0.1);
+            transform: translateX(5px);
+        }
+
+        .status-item h5 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .status-item p {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            margin: 0;
+        }
+
+        .status-connected {
+            border-left-color: #26de81;
+        }
+
+        .status-disconnected {
+            border-left-color: #fc5c65;
+        }
+
+        .alert-danger {
+            background: rgba(252, 92, 101, 0.2);
+            border: 2px solid #fc5c65;
+            border-radius: 15px;
+            padding: 20px;
+            color: #ffbfbf;
+            margin-top: 30px;
+        }
+
+        .alert-danger strong {
+            color: #fc5c65;
+        }
+
+        code {
+            background: rgba(75, 123, 236, 0.2);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            color: #4b7bec;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #26de81, #00b894);
+            color: white;
+        }
+
+        .badge-error {
+            background: linear-gradient(135deg, #fc5c65, #e84118);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <a href="{{ url_for('index') }}" class="back-btn">← Back to Home</a>
+
+        <h2>🔗 Blockchain Connectivity Test</h2>
+
+        <div class="test-card">
+
+            <div
+                class="status-item {% if result.web3_connected %}status-connected{% else %}status-disconnected{% endif %}">
+                <h5>Web3 Connection Status</h5>
+                <p>
+                    {% if result.web3_connected %}
+                    <span class="status-badge badge-success">✅ Connected</span>
+                    <br><br>
+                    <code>{{ result.contract_address }}</code>
+                    {% else %}
+                    <span class="status-badge badge-error">❌ Not Connected</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="status-item">
+                <h5>Latest Block Number</h5>
+                <p><strong>{{ result.latest_block }}</strong></p>
+            </div>
+
+            <div
+                class="status-item {% if result.contract_loaded %}status-connected{% else %}status-disconnected{% endif %}">
+                <h5>Smart Contract Status</h5>
+                <p>
+                    {% if result.contract_loaded %}
+                    <span class="status-badge badge-success">✅ Contract Loaded</span>
+                    <br><small style="color: rgba(255,255,255,0.6);">ABI + Contract Address Loaded</small>
+                    {% else %}
+                    <span class="status-badge badge-error">❌ Contract Not Loaded</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="status-item">
+                <h5>Test Read Call (getCustodyLogCount)</h5>
+                <p><strong>{{ result.test_read_call }}</strong></p>
+            </div>
+
+            {% if result.error %}
+            <div class="alert-danger">
+                <strong>⚠️ Error:</strong> {{ result.error }}
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,8 @@
+Flask==2.2.5
+Flask-Session==0.4.0
+Flask-SQLAlchemy==3.0.5
+PyMySQL==1.1.0
+passlib==1.7.4
+python-dotenv==1.0.0
+web3==6.11.3
+mysql-connector-python==8.2.0

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Admin Command Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ----------- Reset & Base ----------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated Gradient Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Grid Pattern Overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(75, 123, 236, 0.03) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(75, 123, 236, 0.03) 2px, transparent 2px);
+            background-size: 50px 50px;
+            z-index: 0;
+        }
+
+        /* ----------- Header with Live Indicator ----------- */
+        .header {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #fff, #4b7bec, #a29bfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(38, 222, 129, 0.2);
+            border: 2px solid #26de81;
+            border-radius: 50px;
+            color: #26de81;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #26de81;
+            border-radius: 50%;
+            animation: blink 1s ease-in-out infinite;
+            box-shadow: 0 0 10px #26de81;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(38, 222, 129, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(38, 222, 129, 0);
+            }
+        }
+
+        /* ----------- Main Container ----------- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ----------- Quick Actions Grid ----------- */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .action-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out both;
+        }
+
+        .action-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .action-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .action-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .action-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .action-card:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .action-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #4b7bec;
+            box-shadow: 0 15px 50px rgba(75, 123, 236, 0.3);
+        }
+
+        .action-card .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+            filter: drop-shadow(0 5px 15px rgba(75, 123, 236, 0.3));
+        }
+
+        .action-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .action-card p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .action-card a {
+            display: inline-block;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #4b7bec, #a29bfe);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-card a:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(75, 123, 236, 0.5);
+        }
+
+        /* ----------- Section Titles ----------- */
+        .section-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 50px 0 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 5px;
+            height: 40px;
+            background: linear-gradient(180deg, #4b7bec, #a29bfe);
+            border-radius: 10px;
+        }
+
+        /* ----------- Table Container ----------- */
+        .table-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out 0.6s both;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(75, 123, 236, 0.2);
+        }
+
+        th {
+            padding: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #4b7bec;
+            text-align: left;
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(75, 123, 236, 0.1);
+            transform: scale(1.01);
+        }
+
+        /* ----------- Badge ----------- */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-admin {
+            background: linear-gradient(135deg, #fc5c65, #e84118);
+            color: white;
+        }
+
+        .badge-manufacturer {
+            background: linear-gradient(135deg, #4b7bec, #3867d6);
+            color: white;
+        }
+
+        .badge-distributor {
+            background: linear-gradient(135deg, #fed330, #f39c12);
+            color: white;
+        }
+
+        .badge-healthcare {
+            background: linear-gradient(135deg, #26de81, #00b894);
+            color: white;
+        }
+
+        .badge-regulator {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+        }
+
+        /* ----------- Logout Button ----------- */
+        .btn-logout {
+            background: rgba(252, 92, 101, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid #fc5c65;
+            color: #fc5c65;
+            padding: 10px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(252, 92, 101, 0.4);
+            border-color: #e84118;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(252, 92, 101, 0.4);
+        }
+
+        /* ----------- Flash Messages ----------- */
+        .flash {
+            padding: 15px 25px;
+            background: rgba(252, 92, 101, 0.2);
+            border-left: 4px solid #fc5c65;
+            border-radius: 10px;
+            color: #ffbfbf;
+            margin-bottom: 25px;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ----------- Responsive ----------- */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th,
+            td {
+                padding: 12px 10px;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state span {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>🛡️ Admin Command Center</h1>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div class="live-badge">
+                <div class="live-dot"></div>
+                <span>SYSTEM LIVE</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        {% for m in get_flashed_messages() %}
+        <div class="flash">⚠️ {{ m }}</div>
+        {% endfor %}
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="action-card">
+                <span class="icon">🔍</span>
+                <h3>Trace Batch</h3>
+                <p>Track vaccine batch journey</p>
+                <a href="/trace_batch/1">Open Tracer</a>
+            </div>
+
+            <div class="action-card">
+                <span class="icon">⚠️</span>
+                <h3>Recall Batch</h3>
+                <p>Initiate safety recall</p>
+                <a href="/recall_batch">Recall System</a>
+            </div>
+
+            <div class="action-card">
+                <span class="icon">💻</span>
+                <h3>Blockchain Terminal</h3>
+                <p>Monitor blockchain node</p>
+                <a href="{{ url_for('admin_terminal') }}">Open Terminal</a>
+            </div>
+
+            <div class="action-card">
+                <span class="icon">📊</span>
+                <h3>Analytics Dashboard</h3>
+                <p>View live statistics</p>
+                <a href="{{ url_for('analytics') }}">View Analytics</a>
+            </div>
+
+            <div class="action-card">
+                <span class="icon">👤</span>
+                <h3>Add Regulator</h3>
+                <p>Register new regulator</p>
+                <a href="{{ url_for('admin_add_regulator') }}">Add User</a>
+            </div>
+        </div>
+
+        <!-- Registered Users Section -->
+        <h2 class="section-title">Registered Stakeholders</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>On-Chain Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td><strong>#{{ u.id }}</strong></td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.name }}</td>
+                        <td>
+                            <span class="badge badge-{{ u.role }}">{{ u.role }}</span>
+                        </td>
+                        <td><code
+                                style="color: rgba(255,255,255,0.6); font-size: 12px;">{{ u.onchain_address or 'Not Set' }}</code>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <span>👥</span>
+                                <p>No users registered yet</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+
+</html>

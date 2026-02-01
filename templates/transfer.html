@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Transfer Batch</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Body & Background ---------- */
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.6)),
+                  url('https://www.biofarma.co.id/media/image/originals/post/2022/02/24/ilustrasi-produksi-bf.jpg') center/cover no-repeat fixed;
+      backdrop-filter: blur(6px);
+    }
+
+    /* ---------- Center Card ---------- */
+    .wrap {
+      width: 90%;
+      max-width: 1100px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      color: #fff;
+      animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 { margin: 0 0 20px; font-size: 32px; text-align: center; font-weight: 600; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+    h3 { margin: 0 0 15px; font-weight: 500; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+
+    /* ---------- Grid Layout ---------- */
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 30px;
+    }
+
+    @media(max-width: 900px) {
+      .two {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---------- Table Styling ---------- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    th {
+      background: rgba(255,255,255,0.25);
+      font-weight: 600;
+      text-align: left;
+    }
+
+    tr:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* ---------- Form Styling ---------- */
+    form label {
+      margin: 10px 0 5px;
+      display: block;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      margin-top: 4px;
+      outline: none;
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      backdrop-filter: blur(8px);
+      font-size: 14px;
+    }
+
+    textarea { resize: none; }
+
+    /* ---------- Button Styling ---------- */
+    .btn {
+      background: linear-gradient(135deg,#00c5c5,#00a3a3);
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      margin-top: 15px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 4px 20px rgba(0,197,197,0.4);
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg,#009e9e,#007c7c);
+      box-shadow: 0 6px 25px rgba(0,158,158,0.5);
+      transform: scale(1.03);
+    }
+
+    /* ---------- Flash Message ---------- */
+    .flash {
+      background: #ff4d4d;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h2>Transfer Batch</h2>
+
+    {% for m in get_flashed_messages() %}
+      <div class="flash">{{ m }}</div>
+    {% endfor %}
+
+    <div class="two">
+
+      <!-- LEFT SIDE TABLE -->
+      <div>
+        <h3>Your Current Batches</h3>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Batch No</th><th>Qty</th><th>Holder Role</th></tr>
+          </thead>
+          <tbody>
+            {% for b in batches %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>{{ b.batch_no }}</td>
+              <td>{{ b.quantity }}</td>
+              <td>{{ b.current_holder_role }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT SIDE FORM -->
+      <aside>
+        <h3>Make a Transfer</h3>
+        <form id="transferForm" method="POST" action="{{ url_for('transfer') }}">
+          <label>Select Batch</label>
+          <select name="batch_id" required>
+            <option value="">-- select --</option>
+            {% for b in batches %}
+            <option value="{{ b.id }}">ID {{ b.id }} — {{ b.batch_no }} ({{ b.quantity }})</option>
+            {% endfor %}
+          </select>
+
+          <label>Transfer To (user)</label>
+          <select name="to_holder_id" required>
+            <option value="">-- select --</option>
+            {% for u in users %}
+            <option value="{{ u.id }}">{{ u.name }} — {{ u.role }}</option>
+            {% endfor %}
+          </select>
+
+          <label>Recipient Role</label>
+          <select name="to_holder_role" required>
+            <option value="distributor">Distributor</option>
+            <option value="healthcare">Healthcare</option>
+            <option value="regulator">Regulator</option>
+            <option value="manufacturer">Manufacturer</option>
+          </select>
+
+          <label>Notes</label>
+          <textarea name="notes" rows="3"></textarea>
+
+          <button class="btn" type="submit">Transfer (off-chain)</button>
+        </form>
+      </aside>
+
+    </div>
+  </div>
+
+<script>
+  document.getElementById('transferForm').addEventListener('submit', function(e){
+    if (!confirm('Confirm transfer of the selected batch?')) {
+      e.preventDefault();
+    }
+  });
+</script>
+
+</body>
+</html>

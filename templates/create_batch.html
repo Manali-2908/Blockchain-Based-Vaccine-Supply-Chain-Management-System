@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Create Batch — Manufacturer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    /* Background + centering */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background: url('https://a57.foxnews.com/a57.foxnews.com/static.foxnews.com/foxnews.com/content/uploads/2019/03/640/320/1862/1048/iStock-vaccine.jpg?ve=1&tl=1?ve=1&tl=1') center/cover no-repeat fixed;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    /* Glass effect container */
+    .wrap {
+      width: 90%;
+      max-width: 650px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 30px;
+      border-radius: 18px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+      color: white;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 28px;
+      text-align: center;
+      color: black;
+    }
+
+    /* Flash message */
+    .flash {
+      background: #ff4d4d;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 14px;
+      color: white;
+    }
+
+    /* Inputs + labels */
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+      color: black;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      color: black;
+      backdrop-filter: blur(10px);
+      outline: none;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    /* Two-column row */
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Button */
+    .btn {
+      background: #22c1c3;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      margin-top: 20px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 4px 20px rgba(34, 193, 195, 0.4);
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #18a3a5;
+      box-shadow: 0 4px 22px rgba(24, 163, 165, 0.45);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrap">
+    <a href="{{ url_for('dashboard_role', role='manufacturer') }}"
+      style="text-decoration:none; color: #22c1c3; font-weight:600; margin-bottom:15px; display:inline-block;">&larr;
+      Back to Dashboard</a>
+    <h2>Create Vaccine Batch</h2>
+
+    {% for m in get_flashed_messages() %}
+    <div class="flash">{{ m }}</div>
+    {% endfor %}
+
+    <form id="batchForm" method="POST" action="{{ url_for('create_batch') }}">
+
+      <label>Batch Number</label>
+      <input name="batch_no" type="text" required placeholder="e.g. BATCH-2025-001">
+
+      <div class="row">
+        <div>
+          <label>Quantity</label>
+          <input name="quantity" type="number" min="1" required value="1">
+        </div>
+
+        <div>
+          <label>Manufacturing Date</label>
+          <input name="mfg_date" type="date" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Expiry Date</label>
+          <input name="expiry_date" type="date" required>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <input style="visibility:hidden" aria-hidden="true">
+        </div>
+      </div>
+
+      <label>Notes</label>
+      <textarea name="notes" rows="3" placeholder="Optional notes (storage, batch details)"></textarea>
+
+      <button class="btn" type="submit">Create Batch</button>
+
+
+
+    </form>
+  </div>
+
+
+  <script>
+    // Expiry must be after manufacturing
+    document.getElementById('batchForm').addEventListener('submit', function (e) {
+      const mfg = new Date(this.mfg_date.value);
+      const exp = new Date(this.expiry_date.value);
+
+      if (mfg && exp && exp <= mfg) {
+        e.preventDefault();
+        alert('Expiry date must be after manufacturing date.');
+        return false;
+      }
+    });
+  </script>
+
+</body>
+
+</html>
